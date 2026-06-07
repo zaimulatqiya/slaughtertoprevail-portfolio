@@ -138,3 +138,57 @@ const sr = ScrollReveal({
 sr.reveal('.home__perfil, .about__image, .contact__mail', {origin: 'right'})
 sr.reveal('.home__name, .home__info, .about__container .section__title-1, .about__info, .contact__social, .contact__data', {origin: 'left'})
 sr.reveal('.subgenre__card, .albums__card', {interval: 100})
+
+/*======== BACKGROUND MUSIC =========*/
+const bgMusic = document.getElementById('bg-music');
+const musicButton = document.getElementById('music-button');
+let isPlaying = false;
+
+const playMusic = () => {
+    bgMusic.play();
+    isPlaying = true;
+    musicButton.classList.remove('ri-music-2-line');
+    musicButton.classList.add('ri-pause-circle-line');
+};
+
+const pauseMusic = () => {
+    bgMusic.pause();
+    isPlaying = false;
+    musicButton.classList.remove('ri-pause-circle-line');
+    musicButton.classList.add('ri-music-2-line');
+};
+
+if(musicButton) {
+    musicButton.addEventListener('click', () => {
+        if (isPlaying) {
+            pauseMusic();
+        } else {
+            playMusic();
+        }
+    });
+}
+
+// Try to play automatically on load
+window.addEventListener('load', () => {
+    const playPromise = bgMusic.play();
+    
+    if (playPromise !== undefined) {
+        playPromise.then(() => {
+            // Autoplay started!
+            isPlaying = true;
+            musicButton.classList.remove('ri-music-2-line');
+            musicButton.classList.add('ri-pause-circle-line');
+        }).catch(error => {
+            // Autoplay was blocked by the browser
+            console.log("Autoplay diblokir oleh browser. Menunggu interaksi pengguna (klik layar).");
+        });
+    }
+});
+
+// Fallback: Play automatically on the first user interaction (like clicking anywhere on the page)
+// This bypasses browser autoplay restrictions if the initial load autoplay fails.
+document.body.addEventListener('click', () => {
+    if (!isPlaying && bgMusic.currentTime === 0) {
+        playMusic();
+    }
+}, { once: true });
